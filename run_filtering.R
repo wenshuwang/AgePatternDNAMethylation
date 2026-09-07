@@ -19,7 +19,7 @@ source("filter_settings.R")
 
 required <- c(
   "filter_settings.R",
-  "analysis/02_filtering_helpers.Rmd",
+  "R/filtering_core.R",
   "intermediates/POST_sites_18of23_datasets.rds",
   "intermediates/POST_sites_4176_samples.rds",
   "data/matrix/allTRUE.csv",
@@ -38,15 +38,10 @@ if (length(missing)) {
   )
 }
 
-if (!requireNamespace("knitr", quietly = TRUE)) {
-  stop("Install the knitr package before running filtering.", call. = FALSE)
-}
-
-helper_r <- tempfile(fileext = ".R")
-on.exit(unlink(helper_r, force = TRUE), add = TRUE)
-
-knitr::purl("analysis/02_filtering_helpers.Rmd", output = helper_r, quiet = TRUE)
-sys.source(helper_r, envir = .GlobalEnv)
+# Load only the calculations needed for filtering. The helper notebook also
+# loads figure-making packages, which are unrelated to this stage and can cause
+# package-version conflicts (for example ggpubr requiring a newer dplyr).
+source("R/filtering_core.R")
 
 analysis_inputs <- resolve_analysis_inputs()
 filter_settings <- agepattern_filter_settings
