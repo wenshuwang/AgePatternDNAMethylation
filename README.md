@@ -33,10 +33,11 @@ coverage using only the 4,641 valid samples. It is resumable and stops after it
 reproduces both the 393,628-site and 256,529-site checkpoints. It does not read
 anything from `comparison/kevin_old/`.
 
-The manuscript age-summary matrices and aaCpG filtering use the 393,628 CpGs
-present in at least 18 of 23 datasets. The 256,529-site sample-coverage list is
-saved as a separate diagnostic checkpoint, not as the paper's matrix
-background.
+The age-summary matrices retain the 393,628 CpGs present in at least 18 of 23
+datasets. aaCpG filtering then uses the stricter 256,529-CpG background measured
+in at least 4,176 of 4,641 valid samples (approximately 90%). Keeping the wider
+matrix means the sample-coverage cutoff can be audited without rebuilding the
+large matrices.
 
 The first 20 original beta matrices can be kept outside the repository. Set
 their folder before starting; the remaining three Series Matrix files are
@@ -84,6 +85,8 @@ source("rebuild_18of23_sites.R")
 |-- archive/              exploratory and superseded analyses
 |-- run_preprocessing.R   exact raw-data preprocessing entry point
 |-- continue_preprocessing.R build splits and six matrices after validation
+|-- filter_settings.R     editable aaCpG threshold settings
+|-- run_filtering.R       filter validated matrices with those settings
 |-- rebuild_manuscript_matrices.R rebuild paper matrices from saved splits
 |-- rebuild_18of23_sites.R lightweight 18-of-23 CpG checkpoint rebuild
 |-- check_inputs.R        reports missing required inputs
@@ -131,10 +134,10 @@ inputs to reproduce all original checkpoints:
 - 256,529 CpGs measured in at least 4,176 valid samples
 - 4,641 valid samples
 
-The 393,628-site manuscript checkpoint is saved as both
-`intermediates/POST_sites_18of23_datasets.rds` and the active matrix/filtering
-background `intermediates/POST_sites.rds`. The stricter 256,529-site diagnostic
-list is saved separately as `intermediates/POST_sites_4176_samples.rds`.
+The 393,628-site matrix checkpoint is saved as both
+`intermediates/POST_sites_18of23_datasets.rds` and
+`intermediates/POST_sites.rds`. The 256,529-site filtering background is saved
+as `intermediates/POST_sites_4176_samples.rds`.
 
 Reproducing these exact counts still requires the same raw tables, metadata
 edits, and HM450 manifest used for the original analysis. A count mismatch is
@@ -155,6 +158,25 @@ Filtering selects inputs as follows:
 2. Otherwise, if the complete archived-original set exists, validate and use
    it.
 3. Stop with a clear missing-file report if neither set is complete.
+
+## Filtering settings
+
+The active thresholds are defined in `filter_settings.R`. The revised defaults
+are absolute age-mean correlation >= 0.5 and predicted beta change >= 0.2 for
+both younger and older windows. The SD coefficient remains 0.5. aaCpGs are
+selected only from the approximately 90% sample-coverage background. The
+original top-100 fallback remains enabled for age windows with fewer than 100
+strict hits; fallback candidates do not necessarily pass every trend cutoff.
+
+After `run_preprocessing.R` and `continue_preprocessing.R` finish, run:
+
+```r
+source("run_filtering.R")
+```
+
+Change the values in `filter_settings.R` before this command to perform a
+different threshold run. This entry point stops after writing the aaCpG result
+lists and counts; it does not execute unrelated exploratory figure chunks.
 
 The archived validation requires the original counts of 393,628 CpGs present
 in at least 18 of 23 datasets, 256,529 downstream CpGs, and 4,641 valid

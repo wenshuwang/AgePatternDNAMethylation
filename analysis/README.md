@@ -10,6 +10,10 @@ the main notebook.
 | 2 | `02_filtering_helpers.Rmd` | `02_filtering.Rmd` | age-associated CpGs, tables, filtering figures |
 | 3 | `03_clustering_helpers.Rmd` | `03_clustering.Rmd` | trajectory clusters, Figures 2 and 5 |
 
+The root-level `filter_settings.R` file contains the active aaCpG thresholds.
+`run_filtering.R` loads the filtering helpers, writes the result checkpoints,
+and uses the 4,176-of-4,641-sample (approximately 90%) CpG background.
+
 ## Fresh raw-data run
 
 From the repository root, run:

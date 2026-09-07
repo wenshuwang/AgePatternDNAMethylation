@@ -9,8 +9,23 @@ set_project_root()
 source("R/analysis_inputs.R")
 analysis_inputs <- resolve_analysis_inputs()
 
+# All user-adjustable aaCpG cutoffs live in one small file at the repository
+# root. The matrix background remains 393,628 CpGs, while filtered_list below
+# is the 256,529-CpG set measured in approximately 90% of valid samples.
+source("filter_settings.R")
+filter_settings <- agepattern_filter_settings
+
+if (length(analysis_inputs$filtered_sites) != 256529L) {
+  stop(
+    "The 90% sample-coverage background contains ",
+    length(analysis_inputs$filtered_sites),
+    " CpGs; expected the validated 4,176-of-4,641 count of 256,529."
+  )
+}
+
 dir.create("intermediates", showWarnings = FALSE, recursive = TRUE)
 dir.create("relevant_rds", showWarnings = FALSE, recursive = TRUE)
+saveRDS(filter_settings, "relevant_rds/filter_settings_used.rds")
 
 # Archived-original mode recreates both named coverage checkpoints without
 # overwriting a locally rebuilt POST_sites.rds.
@@ -37,17 +52,17 @@ if (analysis_inputs$mode == "archived") {
 all_results <- extractResults(
   analysis_inputs$matrices[["all_mean"]],
   analysis_inputs$matrices[["all_sd"]],
-  0.5
+  filter_settings$sd_coefficient
 )
 male_results <- extractResultsParallel(
   analysis_inputs$matrices[["male_mean"]],
   analysis_inputs$matrices[["male_sd"]],
-  0.5
+  filter_settings$sd_coefficient
 )
 female_results <- extractResultsParallel(
   analysis_inputs$matrices[["female_mean"]],
   analysis_inputs$matrices[["female_sd"]],
-  0.5
+  filter_settings$sd_coefficient
 )
 
 saveRDS(all_results, "relevant_rds/all_results.rds")
@@ -238,9 +253,36 @@ ggsave("../fig_repository/supp_fig3.png", panel_grid, width=9, height=30, dpi=30
 
 filtered_list <- analysis_inputs$filtered_sites
 
-all_sig_counts    <- extract_sites(all_results,    filtered_list, "All",    0.6, 0.25, 0.25, 2, TRUE)
-male_sig_counts   <- extract_sites(male_results,   filtered_list, "Male",   0.6, 0.25, 0.25, 2, TRUE)
-female_sig_counts <- extract_sites(female_results, filtered_list, "Female", 0.6, 0.25, 0.25, 2, TRUE)
+all_sig_counts <- extract_sites(
+  all_results,
+  filtered_list,
+  "All",
+  filter_settings$correlation_cutoff,
+  filter_settings$young_beta_change_cutoff,
+  filter_settings$old_beta_change_cutoff,
+  filter_settings$maximum_high_sd_age_points,
+  filter_settings$use_top_100_fallback
+)
+male_sig_counts <- extract_sites(
+  male_results,
+  filtered_list,
+  "Male",
+  filter_settings$correlation_cutoff,
+  filter_settings$young_beta_change_cutoff,
+  filter_settings$old_beta_change_cutoff,
+  filter_settings$maximum_high_sd_age_points,
+  filter_settings$use_top_100_fallback
+)
+female_sig_counts <- extract_sites(
+  female_results,
+  filtered_list,
+  "Female",
+  filter_settings$correlation_cutoff,
+  filter_settings$young_beta_change_cutoff,
+  filter_settings$old_beta_change_cutoff,
+  filter_settings$maximum_high_sd_age_points,
+  filter_settings$use_top_100_fallback
+)
 
 all_list <- convert_to_list_format(all_sig_counts)
 male_list <- convert_to_list_format(male_sig_counts)
@@ -251,15 +293,8 @@ saveRDS(male_list, "relevant_rds/male_list.rds")
 saveRDS(female_list, "relevant_rds/female_list.rds")
 
 
-# run to get results without the extra filter
-
-#all_sig_counts <- extract_sites(all_results, 1, 0.6, 0.25, 2, FALSE)
-#male_sig_counts <- extract_sites(male_results, 2, 0.6, 0.25, 2, FALSE)
-#female_sig_counts <- extract_sites(female_results, 3, 0.6, 0.25, 2, FALSE)
-
-#all_list <- convert_to_list_format(all_sig_counts)
-#male_list <- convert_to_list_format(male_sig_counts)
-#female_list <- convert_to_list_format(female_sig_counts)
+# To inspect strict hits without the top-100 fallback, temporarily set
+# use_top_100_fallback = FALSE in filter_settings.R and rerun filtering.
 
 
 ```

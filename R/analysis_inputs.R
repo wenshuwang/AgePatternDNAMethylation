@@ -66,7 +66,7 @@ validate_local_inputs <- function(specification) {
     )
   }
 
-  filtered_sites <- normalize_site_ids(
+  matrix_sites <- normalize_site_ids(
     readRDS(specification$post_sites),
     "Local POST_sites.rds"
   )
@@ -91,8 +91,8 @@ validate_local_inputs <- function(specification) {
       " CpGs; expected 256,529."
     )
   }
-  if (length(filtered_sites) != 393628L ||
-      !identical(filtered_sites, dataset_presence_sites)) {
+  if (length(matrix_sites) != 393628L ||
+      !identical(matrix_sites, dataset_presence_sites)) {
     stop(
       "Local POST_sites.rds must be the 393,628-site manuscript matrix background."
     )
@@ -105,10 +105,10 @@ validate_local_inputs <- function(specification) {
     stop("The data.table package is required to validate local matrices.")
   }
   for (matrix_path in specification$matrices) {
-    matrix_sites <- as.character(
+    observed_matrix_sites <- as.character(
       data.table::fread(matrix_path, select = 1L, showProgress = FALSE)[[1L]]
     )
-    if (!identical(matrix_sites, filtered_sites)) {
+    if (!identical(observed_matrix_sites, matrix_sites)) {
       stop(
         "Matrix rows do not match local POST_sites.rds: ", matrix_path,
         ". Rebuild the matrices from the validated raw preprocessing outputs."
@@ -117,11 +117,15 @@ validate_local_inputs <- function(specification) {
   }
 
   list(
-    filtered_sites = filtered_sites,
+    # The matrices retain the 393,628-site 18-of-23 background, while aaCpG
+    # selection is restricted to CpGs observed in at least 4,176 of the 4,641
+    # valid samples (approximately 90%).
+    filtered_sites = sample_coverage_sites,
+    matrix_sites = matrix_sites,
     dataset_presence_sites = dataset_presence_sites,
     observed_counts = c(
       dataset_18_of_23 = length(dataset_presence_sites),
-      matrix_sites = length(filtered_sites),
+      matrix_sites = length(matrix_sites),
       sample_coverage_sites = length(sample_coverage_sites)
     )
   )
@@ -233,7 +237,8 @@ resolve_analysis_inputs <- function(
   validation <- validate_local_inputs(files$local)
   message(
     "Analysis input mode: validated local raw-data run ",
-    "(393,628-CpG manuscript matrices; 256,529-site diagnostic checkpoint)."
+    "(393,628-CpG matrices; aaCpG filtering uses the 256,529 CpGs ",
+    "measured in at least 4,176 of 4,641 samples)."
   )
   list(
     mode = mode,

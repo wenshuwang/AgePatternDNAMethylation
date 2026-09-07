@@ -1029,8 +1029,8 @@ saveRDS(site_list_by_samples, "intermediates/site_list_by_samples.rds")
 
 # Save both CpG lists at the point where they are derived from raw data. The
 # manuscript builds its age-summary matrices from the 393,628 CpGs present in
-# at least 18 of 23 datasets. The 256,529-site sample-coverage list is retained
-# as a separate diagnostic checkpoint.
+# at least 18 of 23 datasets. aaCpG filtering later restricts those matrix rows
+# to the 256,529 CpGs measured in at least 4,176 of 4,641 valid samples.
 preprocessing_counts <- reportOriginalPreprocessingCounts(
   running_site_list,
   site_list_by_samples,

@@ -370,19 +370,20 @@ generate_quick_final_outputs <- function(project_root = ".",
     objects$female_list
   )
 
-  expected <- c(All = 19423L, Male = 32210L, Female = 11422L,
-                `Overlap (M/F)` = 8105L)
-  observed <- unlist(table_data[nrow(table_data), names(expected)], use.names = TRUE)
-  observed <- as.integer(observed)
-  names(observed) <- names(expected)
-  if (!identical(observed, expected)) {
-    stop(
-      "The saved aaCpG lists do not match the validated final checkpoint.\n",
-      "Observed: ", paste(names(observed), observed, collapse = ", "), "\n",
-      "Expected: ", paste(names(expected), expected, collapse = ", "),
-      call. = FALSE
-    )
+  # Totals depend on the cutoffs in filter_settings.R. Validate the generated
+  # table structurally rather than requiring Kevin's historical totals, which
+  # would incorrectly reject an intentional threshold sensitivity run.
+  observed <- unlist(
+    table_data[nrow(table_data), c("All", "Male", "Female", "Overlap (M/F)")],
+    use.names = TRUE
+  )
+  if (anyNA(observed) || any(observed < 0)) {
+    stop("The generated aaCpG count table contains invalid totals.", call. = FALSE)
   }
+  message(
+    "aaCpG totals from the current saved threshold run: ",
+    paste(names(observed), observed, collapse = ", ")
+  )
 
   output_dir <- file.path(project_root, output_dir)
   table_paths <- save_aacpg_table(table_data, output_dir)
