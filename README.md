@@ -78,6 +78,7 @@ source("rebuild_18of23_sites.R")
 .
 |-- analysis/             numbered notebooks for the current pipeline
 |-- R/                    shared project-path utilities
+|-- figures_tables/       central index for manuscript figure/table code
 |-- data/                 local raw, processed, matrix, and reference data
 |-- comparison/           optional archived-original analysis inputs
 |-- relevant_rds/         generated R checkpoints (not tracked by Git)
@@ -213,6 +214,10 @@ download or modify anything.
 - Preprocessing: Supplementary Figures 1, 2, and 5
 - Filtering: Supplementary Figures 3 and 4; Table 1; Figures 3 and 4
 - Clustering: Figures 2 and 5
+
+See [`figures_tables/`](figures_tables/README.md) for one central map linking
+every manuscript figure and table to its canonical source code, supporting
+files, expected output, and the file to edit for reviewer-requested changes.
 
 ## Notes
 

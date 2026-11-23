@@ -1,0 +1,10 @@
+manuscript_item,canonical_code,supporting_code,expected_output,automatic
+Figure 1,manuscript assembly,analysis/01_preprocessing.Rmd,workflow schematic,no
+Figure 2,analysis/03_clustering.Rmd,analysis/03_clustering_helpers.Rmd,final_outputs/figure2.pdf,yes
+Figure 3,R/final_outputs.R,run_final_outputs.R,final_outputs/figure3.pdf; final_outputs/figure3.png,yes
+Figure 4,analysis/02_filtering.Rmd,CPG_position.csv; data/ref/HM450.hg38.manifest.tsv,final_outputs/figure4.pdf,no
+Figure 5,analysis/03_clustering.Rmd,analysis/03_clustering_helpers.Rmd,final_outputs/figure5.pdf,yes
+Table 1,R/final_outputs.R,run_final_outputs.R,final_outputs/table1_aacpg_counts.csv; final_outputs/table1_aacpg_counts.pdf; final_outputs/table1_aacpg_counts.png,yes
+Supplementary Figures 1 2 and 5,analysis/01_preprocessing.Rmd,analysis/01_preprocessing_helpers.Rmd,preprocessing figure outputs,no
+Supplementary Figure 3,analysis/02_filtering.Rmd,analysis/02_filtering_helpers.Rmd,filtering diagnostic figure,no
+Supplementary Figure 4,R/final_outputs.R,run_final_outputs.R,final_outputs/supplementary_figure4.pdf,yes
