@@ -164,7 +164,7 @@ Filtering selects inputs as follows:
 
 The active thresholds are defined in `filter_settings.R`. The revised defaults
 are absolute age-mean correlation >= 0.5 and predicted beta change >= 0.2 for
-both younger and older windows. The SD coefficient remains 0.5. aaCpGs are
+both younger and older windows. The current SD coefficient is 0.4. aaCpGs are
 selected only from the approximately 90% sample-coverage background. The
 original top-100 fallback remains enabled for age windows with fewer than 100
 strict hits; fallback candidates do not necessarily pass every trend cutoff.

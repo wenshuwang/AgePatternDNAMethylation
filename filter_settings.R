@@ -5,7 +5,7 @@
 
 agepattern_filter_settings <- list(
   # Coefficient in: allowed SD = coefficient * sqrt(beta * (1 - beta))
-  sd_coefficient = 0.5,
+  sd_coefficient = 0.4,
 
   # aaCpG trend thresholds applied to age-specific mean beta values
   correlation_cutoff = 0.5,
